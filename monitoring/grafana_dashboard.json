@@ -1,0 +1,84 @@
+{
+  "title": "Semantic Cache Overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Cache Hit Rate (%)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "100 * sum(rate(semantic_cache_requests_total{outcome=~\"exact_hit|semantic_hit\"}[5m])) / clamp_min(sum(rate(semantic_cache_requests_total{outcome!=\"skipped\"}[5m])), 1e-9)",
+          "legendFormat": "Hit Rate %"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Estimated LLM Calls Saved",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        {
+          "expr": "semantic_cache_estimated_llm_calls_saved_total",
+          "legendFormat": "Calls Saved"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Active Cache Entries",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "semantic_cache_entries",
+          "legendFormat": "Entries"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Requests / sec by Outcome",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [
+        {
+          "expr": "sum by (outcome) (rate(semantic_cache_requests_total[1m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "P95 Latency by Outcome (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "targets": [
+        {
+          "expr": "1000 * histogram_quantile(0.95, sum by (le, outcome) (rate(semantic_cache_request_latency_seconds_bucket[5m])))",
+          "legendFormat": "p95 {{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Evictions & Guard Rejections / min",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "targets": [
+        {
+          "expr": "60 * sum by (reason) (rate(semantic_cache_evictions_total[5m]))",
+          "legendFormat": "evict:{{reason}}"
+        },
+        {
+          "expr": "60 * sum by (reason) (rate(semantic_cache_guard_rejections_total[5m]))",
+          "legendFormat": "reject:{{reason}}"
+        }
+      ]
+    }
+  ]
+}

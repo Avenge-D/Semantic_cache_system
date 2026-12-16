@@ -1,0 +1,38 @@
+services:
+  semantic-cache:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - CACHE_PERSIST_DIR=/app/data/cache
+    volumes:
+      - cache_data:/app/data/cache
+      - hf_cache:/root/.cache/huggingface
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - semantic-cache
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana_dashboard.json:/var/lib/grafana/dashboards/semantic_cache.json:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  cache_data:
+  hf_cache:
